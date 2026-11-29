@@ -7,6 +7,8 @@ Agentic Footprint (`afoot`) measures local machine energy and estimates remote
 inference impacts for coding-agent sessions, separating measured local energy
 from modeled remote ranges and reporting unestimated calls alongside totals.
 
+Documentation is available here : https://mlco2.github.io/agentic-footprint/
+
 ## What it measures
 
 - **Local energy, measured.** A CodeCarbon sampler measures the machine's
