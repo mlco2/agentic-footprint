@@ -12,7 +12,7 @@ binary instead, see [Install and configure](installation.md#curl-ready-inputs).
     - `git`
     - Rust, via [rustup](https://rustup.rs) (the repository pins its own toolchain, downloaded automatically on first build)
     - Node.js 22 with `npm`, to build the debug console (`install.sh` runs this automatically on macOS and Linux; on Windows source builds, run `npm --prefix console ci && npm --prefix console run build` before `.\install.ps1` if you want the debug UI instead of the placeholder page)
-    - [uv](https://docs.astral.sh/uv/getting-started/installation/), which creates the managed Python runtime and fetches Python automatically (without `uv`, a system Python 3.12 with `venv` is used)
+    - [uv](https://docs.astral.sh/uv/getting-started/installation/), which creates the managed Python runtime and fetches Python automatically. Install it: without `uv`, `afoot` 0.1.1 can pick a Python older than 3.12 and fail to build the runtime (see [Known limitations](../reference/known-limitations.md#without-uv-the-python-runtime-can-fail-to-build))
 
 ## 1. Install from a checkout
 

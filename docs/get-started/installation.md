@@ -19,7 +19,7 @@ configuration.
 
 The managed runtime is a Python virtual environment under
 `$AFOOT_STATE_DIR/venv`, created with `uv` when it is on `PATH` (otherwise with a
-matching system Python's `venv` and `pip`) from the pins in
+system Python's `venv` and `pip`) from the pins in
 `python/manifest.toml`. `uv` runs with `--no-config`, so a `uv.toml` or
 `[tool.uv]` in the directory you install from cannot change where packages come
 from. The sidecars then run as `python -I` from a directory afoot owns, so code or
@@ -63,6 +63,14 @@ Custom install and project paths:
 
 Signed and checksummed release binaries are published on the
 [GitHub releases page](https://github.com/mlco2/agentic-footprint/releases).
+
+!!! warning "Install uv first"
+    Install [uv](https://docs.astral.sh/uv/getting-started/installation/) before
+    running the installer. Without it, `afoot` 0.1.1 may build its Python runtime
+    with a Python that is too old, such as the 3.9 that macOS provides, and the
+    installer stops with `No matching distribution found for ecologits`. See
+    [Known limitations](../reference/known-limitations.md#without-uv-the-python-runtime-can-fail-to-build)
+    for how to recover.
 
 !!! warning "SHA-256 verification is required for URL installs"
     Both `install.sh` and `install.ps1` refuse a URL download unless you pass its SHA-256 (`AFOOT_BINARY_SHA256` or `AFOOT_SOURCE_SHA256`) from the release's `SHA256SUMS`. On mismatch, installation stops before anything is placed or built. See [Verify a release](../guides/verify-release.md) to verify Sigstore signatures and provenance.

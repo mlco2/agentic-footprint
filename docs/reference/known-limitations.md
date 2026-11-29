@@ -31,6 +31,32 @@ A call can also be `pending` for a short time, until the estimator has
 processed it. When no estimator is available (`afoot watch --no-sidecars`, or no
 managed Python runtime), calls stay `pending`.
 
+## Without `uv`, the Python runtime can fail to build
+
+The managed Python runtime needs Python 3.12. With [uv](https://docs.astral.sh/uv/getting-started/installation/)
+on `PATH`, `afoot python setup` gets the right Python itself. Without it,
+`afoot` 0.1.1 falls back to `python3.12` and then to any `python3`, without
+checking the version. On a Mac with only the Python 3.9 that Apple's
+developer tools provide, the setup then fails with:
+
+```text
+ERROR: No matching distribution found for ecologits==0.12.0
+```
+
+`afoot status` still reports that Python as able to build the runtime, so the
+CodeCarbon app offers *Set up estimates* instead of its link to uv.
+
+To fix it, install uv, then build the runtime and restart the receiver, which
+looks for the estimator only when it starts:
+
+```sh
+afoot python setup
+afoot service start
+```
+
+Without the restart, calls stay `pending`. The same restart is needed whenever
+`afoot python setup` runs after the service was installed.
+
 ## `afoot console` is macOS and Linux only
 
 `afoot service` uses launchd on macOS, a systemd user session on Linux and a
