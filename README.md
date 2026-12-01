@@ -3,7 +3,8 @@
 Agentic Footprint (`afoot`) is a free, open-source command-line tool that
 measures the energy use and carbon footprint of AI coding agents (Claude Code,
 Codex, OpenCode and Pi), for developers who want to see what their agent
-sessions cost.
+sessions cost. We built it because a coding agent shows you the diff, but
+not the energy behind it.
 
 [![CI](https://github.com/mlco2/agentic-footprint/actions/workflows/ci.yml/badge.svg)](https://github.com/mlco2/agentic-footprint/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/mlco2/agentic-footprint)](https://github.com/mlco2/agentic-footprint/releases/latest)
@@ -148,9 +149,18 @@ The screenshot shows a replayed Codex fixture plus real CodeCarbon samples.
 For more, see the [quickstart](docs/get-started/quickstart.md) and the
 [CLI reference](docs/reference/cli.md).
 
-## CodeCarbon desktop app
+## Related
 
-If you would rather not use a terminal, the [CodeCarbon desktop app](https://github.com/mlco2/codecarbon-gui) can install and run `afoot` for you from its Agents tab.
+- [CodeCarbon desktop app](https://github.com/mlco2/codecarbon-gui): if you
+  would rather not use a terminal, it can install and run `afoot` for you from
+  its Agents tab.
+- [CodeCarbon](https://github.com/mlco2/codecarbon) and its
+  [documentation](https://docs.codecarbon.io/): the library behind the local
+  energy measurement.
+- [EcoLogits](https://ecologits.ai/latest/): the library behind the remote
+  energy and emission estimates.
+- [CodeCarbon blog](https://codecarbon.io/blog/): posts from the CodeCarbon
+  team.
 
 ## Documentation
 
