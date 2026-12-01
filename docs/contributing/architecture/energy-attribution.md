@@ -10,6 +10,11 @@ counted once per concurrent session.
 
 ## Overview
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../assets/flow-dark.svg">
+  <img src="../../assets/flow-light.svg" alt="Coding agents report to the local afoot receiver, which feeds a measured CodeCarbon branch and a modelled EcoLogits branch into separate output fields.">
+</picture>
+
 ```mermaid
 flowchart TD
     Meter[CodeCarbon machine tracker<br/>one reading per time window]

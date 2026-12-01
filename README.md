@@ -1,31 +1,39 @@
 # Agentic Footprint
 
-`afoot` measures the energy and carbon footprint of coding-agent sessions.
+Agentic Footprint (`afoot`) is a free, open-source command-line tool that
+measures the energy use and carbon footprint of AI coding agents (Claude Code,
+Codex, OpenCode and Pi), for developers who want to see what their agent
+sessions cost.
 
 [![CI](https://github.com/mlco2/agentic-footprint/actions/workflows/ci.yml/badge.svg)](https://github.com/mlco2/agentic-footprint/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/mlco2/agentic-footprint)](https://github.com/mlco2/agentic-footprint/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/mlco2/agentic-footprint)](LICENSE)
 [![Docs](https://github.com/mlco2/agentic-footprint/actions/workflows/docs.yml/badge.svg)](https://mlco2.github.io/agentic-footprint/)
 
-> **Beta software.** Interfaces, schemas and results may change between
+> **Beta software.** Interfaces, schemas and results may still change between
 > releases.
 
-## What it measures
+## What afoot measures
 
-- **Local energy, measured.** A CodeCarbon sampler measures the machine's
-  energy and attributes it to the agent's processes.
-- **Agent actions, attributed.** Tool calls and shell commands are recorded
-  as spans, so energy can be broken down by session, task and tool.
-- **Remote inference, modeled.** Token counts per model call are turned into
-  energy and emission estimates with EcoLogits.
+- Local energy: a CodeCarbon sampler measures your machine's energy and
+  attributes it to the agent's processes.
+- Agent actions: tool calls and shell commands are recorded as spans, so you
+  can break energy down by session, task and tool.
+- Remote inference: EcoLogits turns the token counts of each model call into
+  energy and emission estimates.
 
-Local measurements and remote estimates are reported in separate fields. Calls
-without an estimate remain counted in token totals and are listed under
-`models_not_estimated`. See
-[energy attribution](docs/contributing/architecture/energy-attribution.md) and
-the [known limitations](docs/reference/known-limitations.md).
+We keep measured local numbers and modeled remote estimates in separate
+fields, so you can tell them apart. A call we cannot estimate still
+counts toward the token totals and shows up under `models_not_estimated`. See
+[how afoot attributes energy](docs/contributing/architecture/energy-attribution.md) and
+the [known limitations of afoot](docs/reference/known-limitations.md).
 
-## Supported agents
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/flow-dark.svg">
+  <img src="docs/assets/flow-light.svg" alt="Coding agents report to the local afoot receiver, which feeds a measured CodeCarbon branch and a modelled EcoLogits branch into separate output fields.">
+</picture>
+
+## Supported coding agents
 
 | Agent | How `afoot` collects | Guide |
 |---|---|---|
@@ -34,16 +42,17 @@ the [known limitations](docs/reference/known-limitations.md).
 | OpenCode | A plugin `afoot setup` installs | [OpenCode](docs/agents/opencode.md) |
 | Pi | An extension `afoot setup` installs | [Pi](docs/agents/pi.md) |
 
-`afoot setup` detects which of these are installed and configures them.
+You don't have to pick: `afoot setup` finds the ones you have installed and
+configures them.
 
 ## Install
 
 Platforms: macOS (Apple silicon and Intel), Linux (x86-64), Windows 11
 (x86-64).
 
-Prerequisite: [uv](https://docs.astral.sh/uv/getting-started/installation/).
-Install it first. Without it, `afoot` 0.1.1 can fail to build its Python
-runtime. Rust 1.97 and Node.js 22 are needed only to build from source.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) first.
+Without it, `afoot` 0.1.1 can fail to build its Python runtime. Rust 1.97 and
+Node.js 22 are only needed if you build from source.
 
 ### macOS and Linux
 
@@ -52,7 +61,8 @@ runtime. Rust 1.97 and Node.js 22 are needed only to build from source.
    Pick the binary for your machine: `afoot-aarch64-apple-darwin`,
    `afoot-x86_64-apple-darwin` or `afoot-x86_64-unknown-linux-gnu`.
 3. Copy its SHA-256 from the release's `SHA256SUMS` file.
-4. Run the installer with that URL and checksum:
+4. Run the installer with that URL and checksum. The checksum lets the
+   installer check that the download is intact:
 
    ```sh
    curl -LsSf https://raw.githubusercontent.com/mlco2/agentic-footprint/main/install.sh | \
@@ -60,6 +70,11 @@ runtime. Rust 1.97 and Node.js 22 are needed only to build from source.
      AFOOT_BINARY_SHA256=<sha256> \
      sh -s -- --yes
    ```
+
+   Heads up: `--yes` also runs `afoot setup --global --yes`. That installs and
+   starts a background receiver (a launchd agent on macOS, a systemd user unit
+   on Linux) and edits `~/.claude/settings.json` and `~/.codex/config.toml`. If
+   you only want the binary, pass `--no-setup` instead of `--yes`.
 
 5. If the installer says `~/.local/bin` is not on your `PATH`, add it and open
    a new terminal.
@@ -79,12 +94,12 @@ runtime. Rust 1.97 and Node.js 22 are needed only to build from source.
    .\install.ps1 -Yes
    ```
 
-4. Open a new terminal so the updated `PATH` applies.
+4. Open a new terminal so it picks up the updated `PATH`.
 
-Replace `vX.Y.Z` with the release tag. To check signatures, see
-[Verify a release](docs/guides/verify-release.md). To build from source, see
-the [quickstart](docs/get-started/quickstart.md). To remove `afoot`, see
-[Uninstall](docs/get-started/uninstall.md).
+In both commands, replace `vX.Y.Z` with the release tag. To check the
+signatures, see [Verify a release](docs/guides/verify-release.md). Building
+from source is covered in the [quickstart](docs/get-started/quickstart.md),
+and [Uninstall](docs/get-started/uninstall.md) shows how to remove `afoot`.
 
 ## Quickstart
 
@@ -92,20 +107,54 @@ the [quickstart](docs/get-started/quickstart.md). To remove `afoot`, see
 afoot setup          # start the receiver and configure the agents you have
 afoot doctor         # check that data can arrive
 # run Claude Code, Codex, OpenCode or Pi as usual
-afoot report         # per-session results
+afoot report         # per-session results, printed as JSON
 afoot summary --period 7d   # totals as JSON
 ```
 
-See the [quickstart](docs/get-started/quickstart.md) and the
+`afoot setup` needs a running receiver. Without one, it stops with "Agent
+configuration is not inspected until the receiver is healthy". If setup cannot
+install a service (in a container, or on Linux without a systemd user
+session), start `afoot watch` in another terminal first. It runs the receiver
+in the foreground.
+
+Here is what `afoot summary --period 7d` prints, trimmed. The data comes from
+a replayed Codex fixture, not from a real working session:
+
+```json
+{
+  "period": { "name": "7d" },
+  "totals": {
+    "calls": 3,
+    "estimated_calls": 3,
+    "sessions": 1,
+    "tokens": { "input": 41147, "output": 48, "total": 67435 },
+    "remote": {
+      "energy": { "total": { "min": 0.0011359441592407944, "max": 0.0018706247328983932 }, "unit": "kWh" },
+      "gwp": { "total": { "min": 0.0005765890000295527, "max": 0.0008590002125435337 }, "unit": "kgCO2eq" },
+      ...
+    }
+  },
+  ...
+}
+```
+
+To watch sessions and events live, open the debug console with
+`afoot console`:
+
+![The afoot debug console showing one session](docs/assets/console.png)
+
+The screenshot shows a replayed Codex fixture plus real CodeCarbon samples.
+
+For more, see the [quickstart](docs/get-started/quickstart.md) and the
 [CLI reference](docs/reference/cli.md).
 
-## Desktop app
+## CodeCarbon desktop app
 
-The [CodeCarbon desktop app](https://github.com/mlco2/codecarbon-gui) installs and runs `afoot` from its Agents tab.
+If you would rather not use a terminal, the [CodeCarbon desktop app](https://github.com/mlco2/codecarbon-gui) can install and run `afoot` for you from its Agents tab.
 
 ## Documentation
 
-Read the docs at <https://mlco2.github.io/agentic-footprint/>. Build them
+Read the [Agentic Footprint documentation](https://mlco2.github.io/agentic-footprint/). Build them
 locally with `scripts/docs.sh build` or `scripts/docs.sh serve`.
 
 ## Contributing

@@ -33,7 +33,14 @@ binary instead, see [Install and configure](installation.md#curl-ready-inputs).
 
     The installer builds `afoot`, provisions the managed CodeCarbon and EcoLogits
     runtime, starts the per-user receiver, and configures detected Claude Code,
-    Codex, OpenCode, and Pi installations.
+    Codex, OpenCode, and Pi installations. So `--yes` installs a background
+    service (launchd on macOS, a systemd user unit on Linux) and edits
+    `~/.claude/settings.json` and `~/.codex/config.toml`. If you only want the
+    binary, run `./install.sh --no-setup`.
+
+    In a container, or on Linux without a systemd user session, `afoot setup`
+    cannot install the service. In that case, start `afoot watch` in another
+    terminal first. It runs the receiver in the foreground.
 
 === "Windows 11"
 
@@ -73,6 +80,9 @@ Footprint records usage facts and action spans while the receiver is running.
 afoot report
 ```
 
+`afoot report` prints one JSON document with a top-level `sessions` array,
+not a table. It also prints three summary lines on stderr.
+
 For a live diagnostic view:
 
 - with a macOS/Linux background receiver, run `afoot console`: it attaches to
@@ -86,7 +96,7 @@ For totals over a day, a week or a month as JSON, run `afoot summary`.
 
 ## Use it from the desktop app
 
-The [CodeCarbon desktop app](https://github.com/mlco2/codecarbon-gui) installs and runs `afoot` from its Agents tab.
+If you would rather not use a terminal, the [CodeCarbon desktop app](https://github.com/mlco2/codecarbon-gui) can install and run `afoot` for you from its Agents tab.
 
 ## Next steps
 

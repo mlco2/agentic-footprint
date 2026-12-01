@@ -1,7 +1,7 @@
 # Agentic Footprint
 
 <div class="afoot-hero" markdown>
-**Agentic Footprint (`afoot`)** measures local machine energy and estimates remote inference impacts for coding-agent sessions. Everything runs locally on your machine. Telemetry stays in your local SQLite store.
+**Agentic Footprint (`afoot`)** measures local machine energy and estimates remote inference impacts for coding-agent sessions. Everything runs on your machine, and your telemetry stays in a local SQLite store.
 
 ```sh
 ./install.sh --yes          # build, set up Python runtime, start receiver, configure agents
@@ -60,6 +60,11 @@ afoot summary --period 7d   # view token usage and estimated remote impacts as J
 </div>
 
 ## What `afoot` reports
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
+  <img src="assets/flow-light.svg" alt="Coding agents report to the local afoot receiver, which feeds a measured CodeCarbon branch and a modelled EcoLogits branch into separate output fields.">
+</picture>
 
 | Layer | Source | Output |
 |---|---|---|
