@@ -94,6 +94,11 @@
           "description": "`pending` (not estimated yet) or the estimator's status, e.g. `unknown_model`.",
           "additionalProperties": {"$ref": "#/$defs/count"}
         },
+        "estimated_by_parameters_source": {
+          "type": "object",
+          "description": "`estimated_calls` by where the model's parameter count came from: `ecologits_registry`, or `huggingface_hub_params` (read from the model's Hugging Face repo because the registry does not know it).",
+          "additionalProperties": {"$ref": "#/$defs/count"}
+        },
         "remote": {
           "type": "object",
           "description": "Modelled impacts of the remote inference, summed over `estimated_calls` only: a lower bound when `unestimated_calls` is not zero. Keys: energy, gwp, water, adpe, pe. Nothing measured on this machine is included.",

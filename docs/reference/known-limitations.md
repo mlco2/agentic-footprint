@@ -31,6 +31,69 @@ A call can also be `pending` for a short time, until the estimator has
 processed it. When no estimator is available (`afoot watch --no-sidecars`, or no
 managed Python runtime), calls stay `pending`.
 
+## Models outside the EcoLogits registry
+
+When the EcoLogits registry does not know a model, the estimator can try
+one more source before it reports `unknown_model`. This lookup is off by
+default. It runs only when `AFOOT_HF_LOOKUP` is `1` or `true`, and only when
+both of these are true:
+
+- the model id has the form of a Hugging Face repo id, `org/name`. Ids with
+  a router suffix, such as `org/name:free`, are not looked up;
+- the provider is one that EcoLogits has data-centre figures for. Calls
+  through other routes, such as `ollama` or `openrouter`, are not looked up,
+  because `afoot` cannot tell which data centre ran them.
+
+The estimator then makes two requests to `huggingface.co`:
+`/api/models/<id>` for the parameter count the Hub publishes
+(`safetensors.total`), and `<id>/resolve/main/config.json`, which Hugging
+Face can redirect to its CDN. It gives those numbers to the EcoLogits impact
+model.
+
+- **Turning it on makes outbound requests.** Every `org/name` model id that
+  your agents call and that EcoLogits does not know is sent to
+  `huggingface.co`. This can include the names of private or internal
+  fine-tunes. The requests carry a `User-Agent: agentic-footprint` header and
+  no token, so they are anonymous apart from your IP address. The estimator
+  makes them once per model each time it starts. One lookup stops after
+  20 seconds, and a response larger than 1 MB is refused.
+- **How to turn it on.** Set the variable in the environment of the process
+  that runs the estimator, for example `AFOOT_HF_LOOKUP=1 afoot watch`.
+  `afoot` has no command yet to set it for the background service. The
+  launchd and systemd files that `afoot service` writes set only
+  `AFOOT_STATE_DIR`, and these docs do not yet describe how to add a variable
+  to them. Until they do, run `afoot watch` in the foreground with the
+  variable set.
+- **Earlier calls need a replay.** Calls stored as `unknown_model` while the
+  lookup was off are not asked again when you turn it on. To estimate them,
+  run `AFOOT_HF_LOOKUP=1 afoot replay`, which deletes the stored estimates
+  and computes them again from the raw events.
+- **The figures are marked.** The stored estimate has
+  `methodology.parameters_source: "huggingface_hub_params"`, `hf_repo` and the
+  `parameters` used. `afoot summary` counts these calls under
+  `estimated_by_parameters_source`.
+- **Latency is modelled.** EcoLogits has no deployment data (tokens per
+  second) for these models, so the generation latency comes from its
+  regression on the active parameter count. A request latency that the agent
+  reports only caps that value.
+- **Mixture-of-experts models get a wide range.** The Hub gives the total
+  parameter count, not the active one. When `config.json` declares experts,
+  the active count is a range: at least the routed share of all weights
+  (experts per token divided by experts, times the total) and at most the
+  total. When it declares experts but not how many are routed per token,
+  the model stays `unknown_model`.
+- **Quantized repos are not supported.** GPTQ, AWQ and similar repos store
+  packed weights, so their published parameter count is too low. A repo with
+  packed tensor types (`I32`, `U8`, `I8`) stays `unknown_model`.
+- **Some failures are tried again on the next start.** A network error, a
+  timeout or a gated repo (which needs a token) leaves the call
+  `unknown_model`, and the next start of the estimator asks again. An answer
+  that will not change (no or implausible parameter count, quantized
+  weights, an unreadable `config.json`) is kept until the EcoLogits version
+  changes. The estimator does not ask about a model twice while it runs.
+- The repo id is used as written. `afoot` does not check that the repo is the
+  model that the provider served.
+
 ## Without `uv`, the Python runtime can fail to build
 
 The managed Python runtime needs Python 3.12. With [uv](https://docs.astral.sh/uv/getting-started/installation/)
