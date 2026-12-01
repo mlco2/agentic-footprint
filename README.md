@@ -72,7 +72,7 @@ Node.js 22 are only needed if you build from source.
      sh -s -- --yes
    ```
 
-   Heads up: `--yes` also runs `afoot setup --global --yes`. That installs and
+   `--yes` also runs `afoot setup --global --yes`. That installs and
    starts a background receiver (a launchd agent on macOS, a systemd user unit
    on Linux) and edits `~/.claude/settings.json` and `~/.codex/config.toml`. If
    you only want the binary, pass `--no-setup` instead of `--yes`.
@@ -109,7 +109,7 @@ afoot setup          # start the receiver and configure the agents you have
 afoot doctor         # check that data can arrive
 # run Claude Code, Codex, OpenCode or Pi as usual
 afoot report         # per-session results, printed as JSON
-afoot summary --period 7d   # totals as JSON
+afoot summary --period 7d   # token and remote-estimate totals as JSON
 ```
 
 `afoot setup` needs a running receiver. Without one, it stops with "Agent
