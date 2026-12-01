@@ -1,13 +1,14 @@
 # Agentic Footprint
 
+`afoot` measures the energy and carbon footprint of coding-agent sessions.
+
+[![CI](https://github.com/mlco2/agentic-footprint/actions/workflows/ci.yml/badge.svg)](https://github.com/mlco2/agentic-footprint/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/mlco2/agentic-footprint)](https://github.com/mlco2/agentic-footprint/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/mlco2/agentic-footprint)](LICENSE)
+[![Docs](https://github.com/mlco2/agentic-footprint/actions/workflows/docs.yml/badge.svg)](https://mlco2.github.io/agentic-footprint/)
+
 > **Beta software.** Interfaces, schemas and results may change between
 > releases.
-
-Agentic Footprint (`afoot`) measures local machine energy and estimates remote
-inference impacts for coding-agent sessions, separating measured local energy
-from modeled remote ranges and reporting unestimated calls alongside totals.
-
-Documentation is available here : https://mlco2.github.io/agentic-footprint/
 
 ## What it measures
 
@@ -40,78 +41,72 @@ the [known limitations](docs/reference/known-limitations.md).
 Platforms: macOS (Apple silicon and Intel), Linux (x86-64), Windows 11
 (x86-64).
 
-### From a release
+Prerequisite: [uv](https://docs.astral.sh/uv/getting-started/installation/).
+Install it first. Without it, `afoot` 0.1.1 can fail to build its Python
+runtime. Rust 1.97 and Node.js 22 are needed only to build from source.
 
-Binaries for every platform, with checksums and Sigstore signatures, are on
-the [releases page](https://github.com/mlco2/agentic-footprint/releases).
-[Verify a release](docs/guides/verify-release.md) explains how to check
-one, and [Install and configure](docs/get-started/installation.md#curl-ready-inputs)
-how to install a downloaded binary with the installer.
+### macOS and Linux
 
-### From source
+1. Install uv.
+2. Open the [latest release](https://github.com/mlco2/agentic-footprint/releases/latest).
+   Pick the binary for your machine: `afoot-aarch64-apple-darwin`,
+   `afoot-x86_64-apple-darwin` or `afoot-x86_64-unknown-linux-gnu`.
+3. Copy its SHA-256 from the release's `SHA256SUMS` file.
+4. Run the installer with that URL and checksum:
 
-From a checkout of this repository, on macOS or Linux:
+   ```sh
+   curl -LsSf https://raw.githubusercontent.com/mlco2/agentic-footprint/main/install.sh | \
+     AFOOT_BINARY_URL=https://github.com/mlco2/agentic-footprint/releases/download/vX.Y.Z/afoot-<target> \
+     AFOOT_BINARY_SHA256=<sha256> \
+     sh -s -- --yes
+   ```
+
+5. If the installer says `~/.local/bin` is not on your `PATH`, add it and open
+   a new terminal.
+
+### Windows 11
+
+1. Install uv.
+2. Open the [latest release](https://github.com/mlco2/agentic-footprint/releases/latest)
+   and copy the SHA-256 of `afoot-x86_64-pc-windows-msvc.exe` from `SHA256SUMS`.
+3. Clone this repository to get the installer, then run it in PowerShell:
+
+   ```powershell
+   git clone https://github.com/mlco2/agentic-footprint.git
+   cd agentic-footprint
+   $env:AFOOT_BINARY_URL = 'https://github.com/mlco2/agentic-footprint/releases/download/vX.Y.Z/afoot-x86_64-pc-windows-msvc.exe'
+   $env:AFOOT_BINARY_SHA256 = '<sha256>'
+   .\install.ps1 -Yes
+   ```
+
+4. Open a new terminal so the updated `PATH` applies.
+
+Replace `vX.Y.Z` with the release tag. To check signatures, see
+[Verify a release](docs/guides/verify-release.md). To build from source, see
+the [quickstart](docs/get-started/quickstart.md). To remove `afoot`, see
+[Uninstall](docs/get-started/uninstall.md).
+
+## Quickstart
 
 ```sh
-./install.sh
+afoot setup          # start the receiver and configure the agents you have
+afoot doctor         # check that data can arrive
+# run Claude Code, Codex, OpenCode or Pi as usual
+afoot report         # per-session results
+afoot summary --period 7d   # totals as JSON
 ```
 
-On Windows 11 (PowerShell):
-
-```powershell
-.\install.ps1
-```
-
-The installer builds `afoot` and puts it in `~/.local/bin` on macOS and Linux
-(add that directory to your `PATH` if the installer says it is missing), or
-adds it to the user `PATH` on Windows. It then provisions the managed
-CodeCarbon/EcoLogits runtime and runs the setup wizard, which checks the
-receiver first and can install it as a per-user background service. The
-[quickstart](docs/get-started/quickstart.md) lists what a source build needs.
-
-To remove everything, see [Uninstall](docs/get-started/uninstall.md).
-
-## Usage
-
-Once an agent session has run:
-
-```sh
-afoot report                 # per-session results
-afoot summary --period 7d    # tokens and estimated impacts, as JSON
-afoot status                 # what is installed and running, as JSON
-afoot doctor                 # why an agent's data is not arriving
-afoot console                # debug console of the running receiver (macOS, Linux)
-```
-
-`afoot summary` and `afoot status` are read-only and meant for scripts; see
-[use afoot from another program](docs/guides/integrate.md) and the
+See the [quickstart](docs/get-started/quickstart.md) and the
 [CLI reference](docs/reference/cli.md).
 
-## How it works
+## Desktop app
 
-1. **Collectors** emit raw facts (tokens, joules, action spans): agents send
-   OpenTelemetry logs to a local receiver, while hooks, plugins, extensions
-   and the energy sampler append JSONL to a local spool.
-2. **A Rust control plane** (`afoot watch`) ingests both into a local store and
-   owns all estimation methodology. It runs EcoLogits and CodeCarbon in a
-   managed Python environment and aggregates results by session, task and
-   tool.
-3. **Presentation layers** (the CLI, the status line, the debug console)
-   read the aggregated results.
-
-Facts follow versioned [event schemas](schemas/v0.1/) (Contract #1). More in
-the [architecture overview](docs/contributing/architecture/rebuild-architecture.md) and
-[crate boundaries](docs/contributing/architecture/api-boundaries.md).
+The [CodeCarbon desktop app](https://github.com/mlco2/codecarbon-gui) installs and runs `afoot` from its Agents tab.
 
 ## Documentation
 
-The full documentation starts at [docs/index.md](docs/index.md). The site is
-built with Zensical from `mkdocs.yml`:
-
-```sh
-scripts/docs.sh build
-scripts/docs.sh serve
-```
+Read the docs at <https://mlco2.github.io/agentic-footprint/>. Build them
+locally with `scripts/docs.sh build` or `scripts/docs.sh serve`.
 
 ## Contributing
 

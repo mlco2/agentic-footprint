@@ -1,6 +1,6 @@
 {
   "_provenance": {
-    "what": "Overlap evidence for docs/poc-walkthrough.md §2.2. The acceptance session (4848dec5-…) had no overlapping spans; this is the sibling run that did.",
+    "what": "Overlap evidence for the overlap case in docs/contributing/architecture/energy-attribution.md. The acceptance session (4848dec5-…) had no overlapping spans; this is the sibling run that did.",
     "session_id": "e8405736-5793-4e27-bd35-4a1522fef6f8",
     "run": "run 1 of 3 on 2026-07-25 — plain `claude -p` defaults, permission-blocked, never applied a fix (walkthrough §5 issue 2). Also predates the `PostToolUseFailure` fix (commit 510fd9b), so 14 of its 28 spans closed `status: \"unknown\"` in the `Stop` sweep (walkthrough §5 issue 1).",
     "sources": [
@@ -9,7 +9,7 @@
       "windows_during_agent_span[]: energy-sample bounds and totals verbatim from the run's `codecarbon.<session>.jsonl` spool; `recomputed_shadow_sum_share` is derived here, see `derived_note`"
     ],
     "sanitization": "No absolute paths, usernames, home directories, hostnames or cwd appear here or in the source spools — the collectors never write them. Session id, tool-use ids, timestamps and energy values are real and unaltered. The `claude` pid of this run (71290) appears in the live trace as captured.",
-    "reproduce": "docs/poc-walkthrough.md §1 with plain `claude -p` (no permission flags), on a build predating 510fd9b, with `afoot watch --debug` and `GET /debug/snapshot` before teardown."
+    "reproduce": "Run plain `claude -p` (no permission flags), on a build predating 510fd9b, with `afoot watch --debug` and `GET /debug/snapshot` before teardown."
   },
 
   "spans": [

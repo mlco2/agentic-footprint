@@ -1,7 +1,7 @@
 # Agentic Footprint
 
 <div class="afoot-hero" markdown>
-**Agentic Footprint (`afoot`)** measures local machine energy and estimates remote inference impacts for coding-agent sessions. Everything runs locally on your machine—telemetry stays in your local SQLite store.
+**Agentic Footprint (`afoot`)** measures local machine energy and estimates remote inference impacts for coding-agent sessions. Everything runs locally on your machine. Telemetry stays in your local SQLite store.
 
 ```sh
 ./install.sh --yes          # build, set up Python runtime, start receiver, configure agents

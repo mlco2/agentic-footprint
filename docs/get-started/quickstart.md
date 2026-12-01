@@ -84,6 +84,10 @@ Open `http://127.0.0.1:9414/` in a browser. See
 
 For totals over a day, a week or a month as JSON, run `afoot summary`.
 
+## Use it from the desktop app
+
+The [CodeCarbon desktop app](https://github.com/mlco2/codecarbon-gui) installs and runs `afoot` from its Agents tab.
+
 ## Next steps
 
 - [Install and configure](installation.md)

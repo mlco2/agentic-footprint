@@ -4,6 +4,17 @@
 Windows counterpart. Both install the native `afoot` binary and run the same
 receiver-first `afoot setup` wizard available from the CLI.
 
+The two scripts run the same steps in a different order:
+
+- `install.sh` (macOS and Linux) provisions the managed Python runtime
+  (`afoot python setup`) first, then runs `afoot setup`.
+- `install.ps1` (Windows) runs `afoot setup` first, then provisions the
+  runtime with `afoot python setup`.
+
+Either way, the install ends with both steps done. With `--no-python` or
+`-NoPython` the runtime step is skipped, and with `--no-setup` or `-NoSetup`
+the setup step is skipped.
+
 ## From a source checkout
 
 ```sh
