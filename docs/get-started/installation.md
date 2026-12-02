@@ -88,10 +88,19 @@ Signed and checksummed release binaries are published on the
 
 === "macOS / Linux"
 
+    This block picks the binary for your machine, reads its SHA-256 from the
+    latest release's `SHA256SUMS`, and runs the installer:
+
     ```sh
+    case "$(uname -sm)" in
+      "Darwin arm64")  TARGET=aarch64-apple-darwin ;;
+      "Darwin x86_64") TARGET=x86_64-apple-darwin ;;
+      *)               TARGET=x86_64-unknown-linux-gnu ;;
+    esac
+    BASE=https://github.com/mlco2/agentic-footprint/releases/latest/download
+    SHA=$(curl -LsSf "$BASE/SHA256SUMS" | awk -v f="afoot-$TARGET" '$2 == f {print $1}')
     curl -LsSf https://raw.githubusercontent.com/mlco2/agentic-footprint/main/install.sh | \
-      AFOOT_BINARY_URL=https://github.com/mlco2/agentic-footprint/releases/download/vX.Y.Z/afoot-<target> \
-      AFOOT_BINARY_SHA256=<sha256> \
+      AFOOT_BINARY_URL="$BASE/afoot-$TARGET" AFOOT_BINARY_SHA256="$SHA" \
       sh -s -- --yes
     ```
 
@@ -111,10 +120,11 @@ Signed and checksummed release binaries are published on the
     .\install.ps1
     ```
 
-    For a published release binary, provide its URL and checksum:
+    For the latest release binary, set its URL and the checksum of
+    `afoot-x86_64-pc-windows-msvc.exe` from the release's `SHA256SUMS`:
 
     ```powershell
-    $env:AFOOT_BINARY_URL = 'https://github.com/mlco2/agentic-footprint/releases/download/vX.Y.Z/afoot-x86_64-pc-windows-msvc.exe'
+    $env:AFOOT_BINARY_URL = 'https://github.com/mlco2/agentic-footprint/releases/latest/download/afoot-x86_64-pc-windows-msvc.exe'
     $env:AFOOT_BINARY_SHA256 = '<sha256>'
     .\install.ps1 -Yes
     ```

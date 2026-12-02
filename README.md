@@ -58,17 +58,20 @@ Node.js 22 are only needed if you build from source.
 ### macOS and Linux
 
 1. Install uv.
-2. Open the [latest release](https://github.com/mlco2/agentic-footprint/releases/latest).
-   Pick the binary for your machine: `afoot-aarch64-apple-darwin`,
-   `afoot-x86_64-apple-darwin` or `afoot-x86_64-unknown-linux-gnu`.
-3. Copy its SHA-256 from the release's `SHA256SUMS` file.
-4. Run the installer with that URL and checksum. The checksum lets the
-   installer check that the download is intact:
+2. Copy and run this block. It picks the binary for your machine, reads its
+   SHA-256 from the latest release's `SHA256SUMS`, and runs the installer. The
+   installer stops if the download does not match the checksum:
 
    ```sh
+   case "$(uname -sm)" in
+     "Darwin arm64")  TARGET=aarch64-apple-darwin ;;
+     "Darwin x86_64") TARGET=x86_64-apple-darwin ;;
+     *)               TARGET=x86_64-unknown-linux-gnu ;;
+   esac
+   BASE=https://github.com/mlco2/agentic-footprint/releases/latest/download
+   SHA=$(curl -LsSf "$BASE/SHA256SUMS" | awk -v f="afoot-$TARGET" '$2 == f {print $1}')
    curl -LsSf https://raw.githubusercontent.com/mlco2/agentic-footprint/main/install.sh | \
-     AFOOT_BINARY_URL=https://github.com/mlco2/agentic-footprint/releases/download/vX.Y.Z/afoot-<target> \
-     AFOOT_BINARY_SHA256=<sha256> \
+     AFOOT_BINARY_URL="$BASE/afoot-$TARGET" AFOOT_BINARY_SHA256="$SHA" \
      sh -s -- --yes
    ```
 
@@ -77,7 +80,7 @@ Node.js 22 are only needed if you build from source.
    on Linux) and edits `~/.claude/settings.json` and `~/.codex/config.toml`. If
    you only want the binary, pass `--no-setup` instead of `--yes`.
 
-5. If the installer says `~/.local/bin` is not on your `PATH`, add it and open
+3. If the installer says `~/.local/bin` is not on your `PATH`, add it and open
    a new terminal.
 
 ### Windows 11
@@ -90,15 +93,15 @@ Node.js 22 are only needed if you build from source.
    ```powershell
    git clone https://github.com/mlco2/agentic-footprint.git
    cd agentic-footprint
-   $env:AFOOT_BINARY_URL = 'https://github.com/mlco2/agentic-footprint/releases/download/vX.Y.Z/afoot-x86_64-pc-windows-msvc.exe'
+   $env:AFOOT_BINARY_URL = 'https://github.com/mlco2/agentic-footprint/releases/latest/download/afoot-x86_64-pc-windows-msvc.exe'
    $env:AFOOT_BINARY_SHA256 = '<sha256>'
    .\install.ps1 -Yes
    ```
 
 4. Open a new terminal so it picks up the updated `PATH`.
 
-In both commands, replace `vX.Y.Z` with the release tag. To check the
-signatures, see [Verify a release](docs/guides/verify-release.md). Building
+The checksum protects against a broken download. To check the
+release signatures, see [Verify a release](docs/guides/verify-release.md). Building
 from source is covered in the [quickstart](docs/get-started/quickstart.md),
 and [Uninstall](docs/get-started/uninstall.md) shows how to remove `afoot`.
 
