@@ -4,6 +4,17 @@
 Windows counterpart. Both install the native `afoot` binary and run the same
 receiver-first `afoot setup` wizard available from the CLI.
 
+The two scripts run the same steps in a different order:
+
+- `install.sh` (macOS and Linux) provisions the managed Python runtime
+  (`afoot python setup`) first, then runs `afoot setup`.
+- `install.ps1` (Windows) runs `afoot setup` first, then provisions the
+  runtime with `afoot python setup`.
+
+Either way, the install ends with both steps done. With `--no-python` or
+`-NoPython` the runtime step is skipped, and with `--no-setup` or `-NoSetup`
+the setup step is skipped.
+
 ## From a source checkout
 
 ```sh
@@ -77,10 +88,19 @@ Signed and checksummed release binaries are published on the
 
 === "macOS / Linux"
 
+    This block picks the binary for your machine, reads its SHA-256 from the
+    latest release's `SHA256SUMS`, and runs the installer:
+
     ```sh
+    case "$(uname -sm)" in
+      "Darwin arm64")  TARGET=aarch64-apple-darwin ;;
+      "Darwin x86_64") TARGET=x86_64-apple-darwin ;;
+      *)               TARGET=x86_64-unknown-linux-gnu ;;
+    esac
+    BASE=https://github.com/mlco2/agentic-footprint/releases/latest/download
+    SHA=$(curl -LsSf "$BASE/SHA256SUMS" | awk -v f="afoot-$TARGET" '$2 == f {print $1}')
     curl -LsSf https://raw.githubusercontent.com/mlco2/agentic-footprint/main/install.sh | \
-      AFOOT_BINARY_URL=https://github.com/mlco2/agentic-footprint/releases/download/vX.Y.Z/afoot-<target> \
-      AFOOT_BINARY_SHA256=<sha256> \
+      AFOOT_BINARY_URL="$BASE/afoot-$TARGET" AFOOT_BINARY_SHA256="$SHA" \
       sh -s -- --yes
     ```
 
@@ -100,10 +120,11 @@ Signed and checksummed release binaries are published on the
     .\install.ps1
     ```
 
-    For a published release binary, provide its URL and checksum:
+    For the latest release binary, set its URL and the checksum of
+    `afoot-x86_64-pc-windows-msvc.exe` from the release's `SHA256SUMS`:
 
     ```powershell
-    $env:AFOOT_BINARY_URL = 'https://github.com/mlco2/agentic-footprint/releases/download/vX.Y.Z/afoot-x86_64-pc-windows-msvc.exe'
+    $env:AFOOT_BINARY_URL = 'https://github.com/mlco2/agentic-footprint/releases/latest/download/afoot-x86_64-pc-windows-msvc.exe'
     $env:AFOOT_BINARY_SHA256 = '<sha256>'
     .\install.ps1 -Yes
     ```

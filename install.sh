@@ -1,7 +1,7 @@
 #!/bin/sh
 # Install the agentic-footprint `afoot` binary, then run its native setup wizard.
 #
-# Current distribution-neutral inputs:
+# Inputs (releases live on GitHub Releases: https://github.com/mlco2/agentic-footprint/releases):
 #   AFOOT_INSTALL_BINARY=/path/to/afoot       install an already-built binary
 #   AFOOT_BINARY_URL=https://.../afoot        download a release binary directly
 #   AFOOT_BINARY_SHA256=<hex>               required SHA-256 of AFOOT_BINARY_URL
@@ -11,8 +11,8 @@
 # From a source checkout, no environment variable is needed:
 #   ./install.sh
 #
-# Once a canonical release host exists, the public curl command only needs to
-# set AFOOT_BINARY_URL and AFOOT_BINARY_SHA256 before piping this script.
+# To install a release, set AFOOT_BINARY_URL and AFOOT_BINARY_SHA256 from the
+# GitHub release, then pipe this script to sh.
 set -eu
 
 BIN_DIR="${AFOOT_INSTALL_BIN_DIR:-$HOME/.local/bin}"

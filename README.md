@@ -1,30 +1,40 @@
 # Agentic Footprint
 
-> **Beta software.** Interfaces, schemas and results may change between
+Agentic Footprint (`afoot`) is a free, open-source command-line tool that
+measures the energy use and carbon footprint of AI coding agents (Claude Code,
+Codex, OpenCode and Pi), for developers who want to see what their agent
+sessions cost. We built it because a coding agent shows you the diff, but
+not the energy behind it.
+
+[![CI](https://github.com/mlco2/agentic-footprint/actions/workflows/ci.yml/badge.svg)](https://github.com/mlco2/agentic-footprint/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/mlco2/agentic-footprint)](https://github.com/mlco2/agentic-footprint/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/mlco2/agentic-footprint)](LICENSE)
+[![Docs](https://github.com/mlco2/agentic-footprint/actions/workflows/docs.yml/badge.svg)](https://mlco2.github.io/agentic-footprint/)
+
+> **Beta software.** Interfaces, schemas and results may still change between
 > releases.
 
-Agentic Footprint (`afoot`) measures local machine energy and estimates remote
-inference impacts for coding-agent sessions, separating measured local energy
-from modeled remote ranges and reporting unestimated calls alongside totals.
+## What afoot measures
 
-Documentation is available here : https://mlco2.github.io/agentic-footprint/
+- Local energy: a CodeCarbon sampler measures your machine's energy and
+  attributes it to the agent's processes.
+- Agent actions: tool calls and shell commands are recorded as spans, so you
+  can break energy down by session, task and tool.
+- Remote inference: EcoLogits turns the token counts of each model call into
+  energy and emission estimates.
 
-## What it measures
+We keep measured local numbers and modeled remote estimates in separate
+fields, so you can tell them apart. A call we cannot estimate still
+counts toward the token totals and shows up under `models_not_estimated`. See
+[how afoot attributes energy](docs/contributing/architecture/energy-attribution.md) and
+the [known limitations of afoot](docs/reference/known-limitations.md).
 
-- **Local energy, measured.** A CodeCarbon sampler measures the machine's
-  energy and attributes it to the agent's processes.
-- **Agent actions, attributed.** Tool calls and shell commands are recorded
-  as spans, so energy can be broken down by session, task and tool.
-- **Remote inference, modeled.** Token counts per model call are turned into
-  energy and emission estimates with EcoLogits.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/flow-dark.svg">
+  <img src="docs/assets/flow-light.svg" alt="Coding agents report to the local afoot receiver, which feeds a measured CodeCarbon branch and a modelled EcoLogits branch into separate output fields.">
+</picture>
 
-Local measurements and remote estimates are reported in separate fields. Calls
-without an estimate remain counted in token totals and are listed under
-`models_not_estimated`. See
-[energy attribution](docs/contributing/architecture/energy-attribution.md) and
-the [known limitations](docs/reference/known-limitations.md).
-
-## Supported agents
+## Supported coding agents
 
 | Agent | How `afoot` collects | Guide |
 |---|---|---|
@@ -33,85 +43,132 @@ the [known limitations](docs/reference/known-limitations.md).
 | OpenCode | A plugin `afoot setup` installs | [OpenCode](docs/agents/opencode.md) |
 | Pi | An extension `afoot setup` installs | [Pi](docs/agents/pi.md) |
 
-`afoot setup` detects which of these are installed and configures them.
+You don't have to pick: `afoot setup` finds the ones you have installed and
+configures them.
 
 ## Install
 
 Platforms: macOS (Apple silicon and Intel), Linux (x86-64), Windows 11
 (x86-64).
 
-### From a release
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) first.
+Without it, `afoot` 0.1.1 can fail to build its Python runtime. Rust 1.97 and
+Node.js 22 are only needed if you build from source.
 
-Binaries for every platform, with checksums and Sigstore signatures, are on
-the [releases page](https://github.com/mlco2/agentic-footprint/releases).
-[Verify a release](docs/guides/verify-release.md) explains how to check
-one, and [Install and configure](docs/get-started/installation.md#curl-ready-inputs)
-how to install a downloaded binary with the installer.
+### macOS and Linux
 
-### From source
+1. Install uv.
+2. Copy and run this block. It picks the binary for your machine, reads its
+   SHA-256 from the latest release's `SHA256SUMS`, and runs the installer. The
+   installer stops if the download does not match the checksum:
 
-From a checkout of this repository, on macOS or Linux:
+   ```sh
+   case "$(uname -sm)" in
+     "Darwin arm64")  TARGET=aarch64-apple-darwin ;;
+     "Darwin x86_64") TARGET=x86_64-apple-darwin ;;
+     *)               TARGET=x86_64-unknown-linux-gnu ;;
+   esac
+   BASE=https://github.com/mlco2/agentic-footprint/releases/latest/download
+   SHA=$(curl -LsSf "$BASE/SHA256SUMS" | awk -v f="afoot-$TARGET" '$2 == f {print $1}')
+   curl -LsSf https://raw.githubusercontent.com/mlco2/agentic-footprint/main/install.sh | \
+     AFOOT_BINARY_URL="$BASE/afoot-$TARGET" AFOOT_BINARY_SHA256="$SHA" \
+     sh -s -- --yes
+   ```
+
+   `--yes` also runs `afoot setup --global --yes`. That installs and
+   starts a background receiver (a launchd agent on macOS, a systemd user unit
+   on Linux) and edits `~/.claude/settings.json` and `~/.codex/config.toml`. If
+   you only want the binary, pass `--no-setup` instead of `--yes`.
+
+3. If the installer says `~/.local/bin` is not on your `PATH`, add it and open
+   a new terminal.
+
+### Windows 11
+
+1. Install uv.
+2. Open the [latest release](https://github.com/mlco2/agentic-footprint/releases/latest)
+   and copy the SHA-256 of `afoot-x86_64-pc-windows-msvc.exe` from `SHA256SUMS`.
+3. Clone this repository to get the installer, then run it in PowerShell:
+
+   ```powershell
+   git clone https://github.com/mlco2/agentic-footprint.git
+   cd agentic-footprint
+   $env:AFOOT_BINARY_URL = 'https://github.com/mlco2/agentic-footprint/releases/latest/download/afoot-x86_64-pc-windows-msvc.exe'
+   $env:AFOOT_BINARY_SHA256 = '<sha256>'
+   .\install.ps1 -Yes
+   ```
+
+4. Open a new terminal so it picks up the updated `PATH`.
+
+The checksum protects against a broken download. To check the
+release signatures, see [Verify a release](docs/guides/verify-release.md). Building
+from source is covered in the [quickstart](docs/get-started/quickstart.md),
+and [Uninstall](docs/get-started/uninstall.md) shows how to remove `afoot`.
+
+## Quickstart
 
 ```sh
-./install.sh
+afoot setup          # start the receiver and configure the agents you have
+afoot doctor         # check that data can arrive
+# run Claude Code, Codex, OpenCode or Pi as usual
+afoot report         # per-session results, printed as JSON
+afoot summary --period 7d   # token and remote-estimate totals as JSON
 ```
 
-On Windows 11 (PowerShell):
+`afoot setup` needs a running receiver. Without one, it stops with "Agent
+configuration is not inspected until the receiver is healthy". If setup cannot
+install a service (in a container, or on Linux without a systemd user
+session), start `afoot watch` in another terminal first. It runs the receiver
+in the foreground.
 
-```powershell
-.\install.ps1
+Here is what `afoot summary --period 7d` prints, trimmed. The data comes from
+a replayed Codex fixture, not from a real working session:
+
+```json
+{
+  "period": { "name": "7d" },
+  "totals": {
+    "calls": 3,
+    "estimated_calls": 3,
+    "sessions": 1,
+    "tokens": { "input": 41147, "output": 48, "total": 67435 },
+    "remote": {
+      "energy": { "total": { "min": 0.0011359441592407944, "max": 0.0018706247328983932 }, "unit": "kWh" },
+      "gwp": { "total": { "min": 0.0005765890000295527, "max": 0.0008590002125435337 }, "unit": "kgCO2eq" },
+      ...
+    }
+  },
+  ...
+}
 ```
 
-The installer builds `afoot` and puts it in `~/.local/bin` on macOS and Linux
-(add that directory to your `PATH` if the installer says it is missing), or
-adds it to the user `PATH` on Windows. It then provisions the managed
-CodeCarbon/EcoLogits runtime and runs the setup wizard, which checks the
-receiver first and can install it as a per-user background service. The
-[quickstart](docs/get-started/quickstart.md) lists what a source build needs.
+To watch sessions and events live, open the debug console with
+`afoot console`:
 
-To remove everything, see [Uninstall](docs/get-started/uninstall.md).
+![The afoot debug console showing one session](docs/assets/console.png)
 
-## Usage
+The screenshot shows a replayed Codex fixture plus real CodeCarbon samples.
 
-Once an agent session has run:
-
-```sh
-afoot report                 # per-session results
-afoot summary --period 7d    # tokens and estimated impacts, as JSON
-afoot status                 # what is installed and running, as JSON
-afoot doctor                 # why an agent's data is not arriving
-afoot console                # debug console of the running receiver (macOS, Linux)
-```
-
-`afoot summary` and `afoot status` are read-only and meant for scripts; see
-[use afoot from another program](docs/guides/integrate.md) and the
+For more, see the [quickstart](docs/get-started/quickstart.md) and the
 [CLI reference](docs/reference/cli.md).
 
-## How it works
+## Related
 
-1. **Collectors** emit raw facts (tokens, joules, action spans): agents send
-   OpenTelemetry logs to a local receiver, while hooks, plugins, extensions
-   and the energy sampler append JSONL to a local spool.
-2. **A Rust control plane** (`afoot watch`) ingests both into a local store and
-   owns all estimation methodology. It runs EcoLogits and CodeCarbon in a
-   managed Python environment and aggregates results by session, task and
-   tool.
-3. **Presentation layers** (the CLI, the status line, the debug console)
-   read the aggregated results.
-
-Facts follow versioned [event schemas](schemas/v0.1/) (Contract #1). More in
-the [architecture overview](docs/contributing/architecture/rebuild-architecture.md) and
-[crate boundaries](docs/contributing/architecture/api-boundaries.md).
+- [CodeCarbon desktop app](https://github.com/mlco2/codecarbon-gui): if you
+  would rather not use a terminal, it can install and run `afoot` for you from
+  its Agents tab.
+- [CodeCarbon](https://github.com/mlco2/codecarbon) and its
+  [documentation](https://docs.codecarbon.io/): the library behind the local
+  energy measurement.
+- [EcoLogits](https://ecologits.ai/latest/): the library behind the remote
+  energy and emission estimates.
+- [CodeCarbon blog](https://codecarbon.io/blog/): posts from the CodeCarbon
+  team.
 
 ## Documentation
 
-The full documentation starts at [docs/index.md](docs/index.md). The site is
-built with Zensical from `mkdocs.yml`:
-
-```sh
-scripts/docs.sh build
-scripts/docs.sh serve
-```
+Read the [Agentic Footprint documentation](https://mlco2.github.io/agentic-footprint/). Build them
+locally with `scripts/docs.sh build` or `scripts/docs.sh serve`.
 
 ## Contributing
 

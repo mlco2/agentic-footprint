@@ -18,6 +18,18 @@ The release binary is named `afoot`.
 | `afoot self update` | Update a release-installed afoot to the latest release, with its managed runtime. |
 | `afoot statusline` | Render read-only session impact values for Claude Code. |
 | `afoot hook` | Claude Code hook collector: append one hook event's facts to the spool (registered by `afoot setup` on Windows). |
+| `afoot python setup` | Provision the managed CodeCarbon and EcoLogits runtime. The installer runs it; run it yourself if `afoot doctor` asks. |
+
+Options you are most likely to need:
+
+| Option | Purpose |
+|---|---|
+| `afoot setup --agents codex,claude-code` | Configure only these agents (`codex`, `claude-code`, `opencode`, `pi`). |
+| `afoot setup --global` | Configure Claude Code in `~/.claude/settings.json` for all projects. |
+| `afoot setup --check` / `--dry-run` | Inspect, or print the planned changes, without writing files. |
+| `afoot setup --yes` | Apply detected changes without asking. |
+| `afoot report --format text` | Print the per-session report as text instead of JSON. |
+| `afoot report --zone FRA` | Use this grid zone for locally measured energy (default: the session's zone, then `WOR`). |
 
 Use `afoot <command> --help` for the authoritative option list from the installed
 version.
