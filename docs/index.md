@@ -4,9 +4,12 @@
 **Agentic Footprint (`afoot`)** measures local machine energy and estimates remote inference impacts for coding-agent sessions. Everything runs on your machine, and your telemetry stays in a local SQLite store.
 
 ```sh
-./install.sh --yes          # build, set up Python runtime, start receiver, configure agents
-afoot summary --period 7d   # view token usage and estimated remote impacts as JSON
+afoot setup                  # start the receiver and configure your agents
+afoot report --format text   # per-session results, after you work with an agent
+afoot summary --period 7d    # totals for the last 7 days as JSON
 ```
+
+To install `afoot` first, follow the [Quickstart](get-started/quickstart.md) or [Install and configure](get-started/installation.md).
 </div>
 
 !!! info "Beta software"
@@ -20,7 +23,7 @@ afoot summary --period 7d   # view token usage and estimated remote impacts as J
 
     ---
 
-    Install `afoot`, start the per-user background receiver, and record your first measured agent session in minutes.
+    Install `afoot`, start the per-user background receiver, and record your first measured agent session.
 
     - [Quickstart](get-started/quickstart.md)
     - [Install and configure](get-started/installation.md)

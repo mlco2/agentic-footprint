@@ -57,7 +57,7 @@ afoot service start
 Without the restart, calls stay `pending`. The same restart is needed whenever
 `afoot python setup` runs after the service was installed.
 
-## `afoot console` is macOS and Linux only
+## The background service differs per platform
 
 `afoot service` uses launchd on macOS, a systemd user session on Linux and a
 Task Scheduler logon task on Windows. On Linux without a systemd user
@@ -69,6 +69,8 @@ before `afoot watch` gives it up. Task Scheduler stops the task by terminating
 the process, without the orderly shutdown the other platforms get. The
 service writes to `logs\watch.log` in the state directory, which is not
 rotated.
+
+## `afoot console` is macOS and Linux only
 
 `afoot console` needs a Unix socket, so it does not exist on Windows; stop the
 task and run `afoot watch --debug` there for the debug console.
