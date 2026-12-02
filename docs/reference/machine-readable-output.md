@@ -84,6 +84,7 @@ same fields.
 | `estimated_calls` | integer | Calls whose impacts are in `remote`. |
 | `unestimated_calls` | integer | `calls` minus `estimated_calls`. |
 | `unestimated_by_reason` | object | Count of unestimated calls per reason: `pending` (the estimator has not stored a result yet) or the estimator's status, such as `unknown_model`. Empty when every call is estimated. |
+| `estimated_by_parameters_source` | object | Count of estimated calls per source of the model's parameter count: `ecologits_registry`, or `huggingface_hub_params` when the model is not in the EcoLogits registry and its parameter count was read from its Hugging Face repo. Empty when nothing is estimated. See [known limitations](known-limitations.md#models-outside-the-ecologits-registry). |
 | `remote` | object | Modelled impacts of the remote inference; see below. |
 
 Tokens count every call. Impacts count estimated calls only: when
@@ -158,6 +159,7 @@ A `today` summary with one unknown model:
     "estimated_calls": 40,
     "unestimated_calls": 10,
     "unestimated_by_reason": {"unknown_model": 10},
+    "estimated_by_parameters_source": {"ecologits_registry": 40},
     "remote": {
       "energy": {"unit": "kWh", "total": {"min": 0.012, "max": 0.045}},
       "gwp": {"unit": "kgCO2eq", "total": {"min": 0.004, "max": 0.019}},
@@ -183,6 +185,7 @@ A `today` summary with one unknown model:
       "estimated_calls": 40,
       "unestimated_calls": 0,
       "unestimated_by_reason": {},
+      "estimated_by_parameters_source": {"ecologits_registry": 40},
       "remote": {
         "energy": {"unit": "kWh", "total": {"min": 0.012, "max": 0.045}},
         "gwp": {"unit": "kgCO2eq", "total": {"min": 0.004, "max": 0.019}},
@@ -207,6 +210,7 @@ A `today` summary with one unknown model:
       "estimated_calls": 0,
       "unestimated_calls": 10,
       "unestimated_by_reason": {"unknown_model": 10},
+      "estimated_by_parameters_source": {},
       "remote": {}
     }
   ],
@@ -227,6 +231,7 @@ A `today` summary with one unknown model:
       "estimated_calls": 40,
       "unestimated_calls": 0,
       "unestimated_by_reason": {},
+      "estimated_by_parameters_source": {"ecologits_registry": 40},
       "remote": {
         "energy": {"unit": "kWh", "total": {"min": 0.012, "max": 0.045}},
         "gwp": {"unit": "kgCO2eq", "total": {"min": 0.004, "max": 0.019}},
@@ -251,6 +256,7 @@ A `today` summary with one unknown model:
       "estimated_calls": 0,
       "unestimated_calls": 10,
       "unestimated_by_reason": {"unknown_model": 10},
+      "estimated_by_parameters_source": {},
       "remote": {}
     }
   ],
@@ -279,6 +285,7 @@ A `today` summary with one unknown model:
       "estimated_calls": 40,
       "unestimated_calls": 10,
       "unestimated_by_reason": {"unknown_model": 10},
+      "estimated_by_parameters_source": {"ecologits_registry": 40},
       "remote": {
         "energy": {"unit": "kWh", "total": {"min": 0.012, "max": 0.045}},
         "gwp": {"unit": "kgCO2eq", "total": {"min": 0.004, "max": 0.019}},

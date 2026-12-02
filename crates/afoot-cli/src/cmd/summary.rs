@@ -182,6 +182,14 @@ impl Figures {
         out.insert("estimated_calls".into(), json!(estimated));
         out.insert("unestimated_calls".into(), json!(self.calls - estimated));
         out.insert("unestimated_by_reason".into(), json!(self.unestimated));
+        let mut by_source: BTreeMap<&str, u64> = BTreeMap::new();
+        for estimate in &self.estimates {
+            let source = estimate["methodology"]["parameters_source"]
+                .as_str()
+                .unwrap_or("ecologits_registry");
+            *by_source.entry(source).or_default() += 1;
+        }
+        out.insert("estimated_by_parameters_source".into(), json!(by_source));
         // Modelled, as ranges: what the estimator said about the remote
         // inference. Nothing measured locally is added here.
         out.insert("remote".into(), Value::Object(remote));
@@ -620,6 +628,59 @@ mod tests {
             summary["models_not_estimated"],
             json!([{"agent": "claude-code", "model": "claude-opus-5-5", "reason": "unknown_model", "calls": 1, "tokens": 33}]),
             "the estimated call's 1100 tokens are not among the missing ones"
+        );
+    }
+
+    #[test]
+    fn estimates_from_hub_parameters_are_counted_apart_from_registry_ones() {
+        let (_dir, store) = store_with(
+            &[
+                call(
+                    "r1",
+                    "s1",
+                    NOON - 1000,
+                    "otlp-cc",
+                    "claude-opus-5-5",
+                    tokens(10, 1, 0),
+                ),
+                call(
+                    "h1",
+                    "s1",
+                    NOON - 900,
+                    "otlp-cc",
+                    "acme/dense-27b",
+                    tokens(10, 1, 0),
+                ),
+            ],
+            &[
+                estimate("r1", (0.001, 0.002)),
+                ImpactEstimate {
+                    event_id: "h1".to_string(),
+                    methodology_version: "test".to_string(),
+                    json: json!({
+                        "id": 2,
+                        "status": "ok",
+                        "impacts": {"gwp": {"unit": "kgCO2eq", "total": {"min": 0.004, "max": 0.004}}},
+                        "methodology": {
+                            "ecologits_version": "0.12.0",
+                            "source": "bundled",
+                            "parameters_source": "huggingface_hub_params",
+                            "hf_repo": "acme/dense-27b",
+                        },
+                    }),
+                },
+            ],
+        );
+        let summary = build(Some(&store), Period::Today, NOON, 0).expect("build");
+        assert_matches_the_schema(&summary);
+        assert_eq!(
+            summary["totals"]["estimated_by_parameters_source"],
+            json!({"ecologits_registry": 1, "huggingface_hub_params": 1}),
+            "a reader can tell which figures rest on parameters read from huggingface.co"
+        );
+        assert_eq!(
+            summary["by_day"][0]["estimated_by_parameters_source"],
+            json!({"ecologits_registry": 1, "huggingface_hub_params": 1})
         );
     }
 }
