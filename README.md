@@ -145,9 +145,11 @@ a replayed Codex fixture, not from a real working session:
 To watch sessions and events live, open the debug console with
 `afoot console`:
 
-![The afoot debug console showing one session](docs/assets/console.png)
+![The afoot debug console timeline for one Claude Code session, with model calls, shell commands and energy samples](docs/assets/console.png)
 
-The screenshot shows a replayed Codex fixture plus real CodeCarbon samples.
+The screenshot shows one Claude Code session: its model calls, shell
+commands and CodeCarbon energy samples on one timeline, with one model call
+open on the right.
 
 For more, see the [quickstart](docs/get-started/quickstart.md) and the
 [CLI reference](docs/reference/cli.md).

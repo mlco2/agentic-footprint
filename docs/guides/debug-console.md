@@ -25,9 +25,11 @@ afoot console: http://127.0.0.1:9414/ (Ctrl-C to close; the collector keeps runn
 Open that address in a browser. Press Ctrl-C when you are done. This stops
 the console only; the collector and its receiver are not affected.
 
-![The afoot debug console showing one session](../assets/console.png)
+![The afoot debug console timeline for one Claude Code session, with model calls, shell commands and energy samples](../assets/console.png)
 
-The screenshot shows a replayed Codex fixture plus real CodeCarbon samples.
+The screenshot shows one Claude Code session: its model calls, shell
+commands and CodeCarbon energy samples on one timeline, with one model call
+open on the right.
 
 Before you share a screenshot, take a look at what it shows. `afoot status`
 and the console list running agent processes with their PID and working
