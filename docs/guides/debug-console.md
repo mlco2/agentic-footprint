@@ -25,6 +25,16 @@ afoot console: http://127.0.0.1:9414/ (Ctrl-C to close; the collector keeps runn
 Open that address in a browser. Press Ctrl-C when you are done. This stops
 the console only; the collector and its receiver are not affected.
 
+![The afoot debug console timeline for one Claude Code session, with model calls, shell commands and energy samples](../assets/console.png)
+
+The screenshot shows one Claude Code session: its model calls, shell
+commands and CodeCarbon energy samples on one timeline, with one model call
+open on the right.
+
+Before you share a screenshot, take a look at what it shows. `afoot status`
+and the console list running agent processes with their PID and working
+directory, which can reveal your project paths.
+
 `afoot console` starts no receiver and stores nothing. It relays a loopback port
 to `console.sock`, a socket in the state directory that only your account can
 open.
@@ -98,7 +108,10 @@ that one, or pass `--addr` with another port.
 ### `afoot watch: no console socket (…)` in the service log
 
 The collector could not create `console.sock`. One cause is a state directory
-whose path is too long for a Unix socket (about 100 bytes). The collector
+whose path is too long for a Unix socket: the full path of `console.sock`
+must be shorter than about 104 bytes (macOS `SUN_LEN`). If your
+`AFOOT_STATE_DIR` is too long, the console is disabled with "path must be
+shorter than SUN_LEN". The collector
 keeps working without the socket; move the state directory to a shorter path
 to use `afoot console`. On macOS the service log is under `$AFOOT_STATE_DIR/logs/`;
 on Linux use `journalctl --user -u agentic-footprint-watch.service`.

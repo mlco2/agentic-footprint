@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="t">How Agentic Footprint (afoot) works</title>
+<desc id="d">Coding agents (Claude Code, Codex, OpenCode, Pi) report to the local afoot watch receiver and store. Two branches follow: local energy measured by a CodeCarbon sampler and attributed to sessions, tasks and tools (solid), and remote inference modelled by EcoLogits from token counts as a min-max range (dashed). Both feed afoot report, afoot summary, the debug console and the CodeCarbon desktop app Agents tab, in separate fields.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d8590"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3fb950"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d29922"/></marker></defs>
+<rect width="960" height="540" fill="#0d1117"/>
+<text x="10" y="28" font-size="17" font-weight="700" fill="#a8b2bd">AGENTS</text>
+<text x="225" y="28" font-size="17" font-weight="700" fill="#a8b2bd">AFOOT</text>
+<text x="490" y="28" font-size="17" font-weight="700" fill="#a8b2bd">BRANCHES</text>
+<text x="735" y="28" font-size="17" font-weight="700" fill="#a8b2bd">OUTPUTS</text>
+<rect x="10" y="44" width="185" height="100" rx="8" fill="#161b22" stroke="#7d8590" stroke-width="1.5"/>
+<text x="24" y="84" font-size="19" font-weight="700" fill="#e6edf3">Claude Code</text>
+<text x="24" y="116" font-size="17" font-weight="400" fill="#a8b2bd">OTLP + hooks</text>
+<path d="M195 94 L210 94" stroke="#7d8590" stroke-width="1.8" fill="none"/>
+<rect x="10" y="160" width="185" height="100" rx="8" fill="#161b22" stroke="#7d8590" stroke-width="1.5"/>
+<text x="24" y="200" font-size="19" font-weight="700" fill="#e6edf3">Codex</text>
+<text x="24" y="232" font-size="17" font-weight="400" fill="#a8b2bd">OTLP logs</text>
+<path d="M195 210 L210 210" stroke="#7d8590" stroke-width="1.8" fill="none"/>
+<rect x="10" y="276" width="185" height="100" rx="8" fill="#161b22" stroke="#7d8590" stroke-width="1.5"/>
+<text x="24" y="316" font-size="19" font-weight="700" fill="#e6edf3">OpenCode</text>
+<text x="24" y="348" font-size="17" font-weight="400" fill="#a8b2bd">plugin</text>
+<path d="M195 326 L210 326" stroke="#7d8590" stroke-width="1.8" fill="none"/>
+<rect x="10" y="392" width="185" height="100" rx="8" fill="#161b22" stroke="#7d8590" stroke-width="1.5"/>
+<text x="24" y="432" font-size="19" font-weight="700" fill="#e6edf3">Pi</text>
+<text x="24" y="464" font-size="17" font-weight="400" fill="#a8b2bd">extension</text>
+<path d="M195 442 L210 442" stroke="#7d8590" stroke-width="1.8" fill="none"/>
+<path d="M210 94 L210 274 M210 210 L210 326" stroke="#7d8590" stroke-width="1.8" fill="none"/>
+<path d="M210 94 L210 442" stroke="#7d8590" stroke-width="1.8" fill="none"/>
+<path d="M210 268 L223 268" fill="none" stroke="#7d8590" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="225" y="44" width="240" height="448" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+<text x="239" y="78" font-size="19" font-weight="700" fill="#58a6ff">afoot watch</text>
+<rect x="237" y="94" width="216" height="110" rx="8" fill="#161b22" stroke="#7d8590" stroke-width="1.5"/>
+<text x="251" y="126" font-size="19" font-weight="700" fill="#e6edf3">Receiver</text>
+<text x="251" y="154" font-size="17" font-weight="400" fill="#a8b2bd">OTLP :4318</text>
+<text x="251" y="180" font-size="17" font-weight="400" fill="#a8b2bd">+ spool</text>
+<rect x="237" y="226" width="216" height="110" rx="8" fill="#161b22" stroke="#7d8590" stroke-width="1.5"/>
+<text x="251" y="258" font-size="19" font-weight="700" fill="#e6edf3">SQLite store</text>
+<text x="251" y="286" font-size="17" font-weight="400" fill="#a8b2bd">state.db, local</text>
+<text x="251" y="312" font-size="17" font-weight="400" fill="#a8b2bd">saved each minute</text>
+<rect x="237" y="358" width="216" height="122" rx="8" fill="#161b22" stroke="#7d8590" stroke-width="1.5"/>
+<text x="251" y="390" font-size="19" font-weight="700" fill="#e6edf3">Facts in</text>
+<text x="251" y="418" font-size="17" font-weight="400" fill="#a8b2bd">tokens per call,</text>
+<text x="251" y="444" font-size="17" font-weight="400" fill="#a8b2bd">tool and shell</text>
+<text x="251" y="470" font-size="17" font-weight="400" fill="#a8b2bd">spans</text>
+<path d="M345 204 L345 224" stroke="#7d8590" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<rect x="490" y="44" width="220" height="214" rx="8" fill="#12261a" stroke="#3fb950" stroke-width="2.5"/>
+<text x="504" y="78" font-size="19" font-weight="700" fill="#3fb950">MEASURED</text>
+<text x="504" y="106" font-size="17" font-weight="400" fill="#a8b2bd">local, solid line</text>
+<text x="504" y="148" font-size="17" font-weight="700" fill="#e6edf3">CodeCarbon sampler</text>
+<text x="504" y="176" font-size="17" font-weight="400" fill="#e6edf3">energy split by</text>
+<text x="504" y="204" font-size="17" font-weight="400" fill="#e6edf3">session, task, tool</text>
+<rect x="490" y="278" width="220" height="214" rx="8" fill="#2d2410" stroke="#d29922" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="504" y="312" font-size="19" font-weight="700" fill="#d29922">MODELLED</text>
+<text x="504" y="340" font-size="17" font-weight="400" fill="#a8b2bd">remote, dashed line</text>
+<text x="504" y="382" font-size="17" font-weight="700" fill="#e6edf3">EcoLogits estimate</text>
+<text x="504" y="410" font-size="17" font-weight="400" fill="#e6edf3">from token counts,</text>
+<text x="504" y="438" font-size="17" font-weight="400" fill="#e6edf3">as min-max range</text>
+<path d="M465 151 L488 151" fill="none" stroke="#3fb950" stroke-width="3" marker-end="url(#am)"/>
+<path d="M465 385 L488 385" fill="none" stroke="#d29922" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#ar)"/>
+<rect x="735" y="44" width="215" height="448" rx="8" fill="#0d1117" stroke="#7d8590" stroke-width="2"/>
+<text x="751" y="76" font-size="19" font-weight="700" fill="#e6edf3">afoot report</text>
+<text x="751" y="104" font-size="17" font-weight="400" fill="#a8b2bd">per session</text>
+<text x="751" y="152" font-size="19" font-weight="700" fill="#e6edf3">afoot summary</text>
+<text x="751" y="180" font-size="17" font-weight="400" fill="#a8b2bd">JSON, remote only</text>
+<path d="M751 124 L934 124" stroke="#7d8590" stroke-width="1" opacity=".5"/>
+<text x="751" y="228" font-size="19" font-weight="700" fill="#e6edf3">Debug console</text>
+<text x="751" y="256" font-size="17" font-weight="400" fill="#a8b2bd">live web UI</text>
+<path d="M751 200 L934 200" stroke="#7d8590" stroke-width="1" opacity=".5"/>
+<text x="751" y="304" font-size="19" font-weight="700" fill="#e6edf3">CodeCarbon app</text>
+<text x="751" y="332" font-size="17" font-weight="400" fill="#a8b2bd">Agents tab</text>
+<path d="M751 276 L934 276" stroke="#7d8590" stroke-width="1" opacity=".5"/>
+<text x="751" y="400" font-size="17" font-weight="700" fill="#e6edf3">Measured and</text>
+<text x="751" y="426" font-size="17" font-weight="700" fill="#e6edf3">modelled in</text>
+<text x="751" y="452" font-size="17" font-weight="700" fill="#e6edf3">separate fields</text>
+<path d="M710 151 L733 151" fill="none" stroke="#3fb950" stroke-width="3" marker-end="url(#am)"/>
+<path d="M710 385 L733 385" fill="none" stroke="#d29922" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#ar)"/>
+</svg>
