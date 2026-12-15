@@ -141,6 +141,12 @@ pub fn run(
             estimation.missing_usage,
             estimation.errors,
         );
+        let hf_lookup = std::env::var("AFOOT_HF_LOOKUP")
+            .unwrap_or_default()
+            .to_lowercase();
+        if estimation.unknown_model > 0 && !matches!(hf_lookup.as_str(), "1" | "true") {
+            eprintln!("{name}: hint: to estimate org/name model ids from their Hugging Face parameter count, set AFOOT_HF_LOOKUP=1, then run `afoot replay`");
+        }
     }
     eprintln!(
         "{name}: local grid {} ({}, factors {}), remote region {}, {} join(s) over {} session(s), {} llm_call(s) pending",
